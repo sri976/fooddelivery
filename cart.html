@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foodie — Cart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #ff6b35;
+      --accent-2: #ff8a50;
+      --bg: #0f1724;
+      --card: #0b1220;
+      --muted: #9aa4b2;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #071021, #0f1724);
+      color: #f0f4f9;
+    }
+    header {
+      background: var(--card);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--accent); }
+    nav a { color: var(--muted); margin-left: 20px; text-decoration: none; font-size: 15px; }
+    nav a:hover { color: white; }
+
+    main {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    h2 { margin-bottom: 20px; }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-right: 16px;
+    }
+    .cart-item h3 { margin: 0; font-size: 16px; }
+    .cart-item p { margin: 4px 0; font-size: 14px; color: var(--muted); }
+    .quantity {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .quantity button {
+      background: var(--accent);
+      border: none;
+      color: white;
+      font-size: 16px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .price { font-weight: 600; color: var(--accent); margin-left: 16px; }
+
+    .summary {
+      margin-top: 30px;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .summary h3 { margin-top: 0; }
+    .summary p { display: flex; justify-content: space-between; margin: 8px 0; }
+    .summary .total { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border: none;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255,107,53,0.15);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Foodie</h1>
+    <nav>
+      <a href="login.html">Login</a>
+      <a href="browsemenu.html">Menu</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Your Cart</h2>
+
+    <div id="cartItems">
+      <!-- Example cart items -->
+      <div class="cart-item">
+        <img src="https://source.unsplash.com/100x100/?burger" alt="Burger">
+        <div>
+          <h3>Cheese Burger</h3>
+          <p>₹150</p>
+        </div>
+        <div class="quantity">
+          <button onclick="updateQty(this, -1)">-</button>
+          <span>1</span>
+          <button onclick="updateQty(this, 1)">+</button>
+        </div>
+        <div class="price">₹150</div>
+      </div>
+
+      <div class="cart-item">
+        <img src="https://source.unsplash.com/100x100/?pizza" alt="Pizza">
+        <div>
+          <h3>Margherita Pizza</h3>
+          <p>₹250</p>
+        </div>
+        <div class="quantity">
+          <button onclick="updateQty(this, -1)">-</button>
+          <span>2</span>
+          <button onclick="updateQty(this, 1)">+</button>
+        </div>
+        <div class="price">₹500</div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h3>Order Summary</h3>
+      <p><span>Subtotal</span><span id="subtotal">₹650</span></p>
+      <p><span>Delivery Fee</span><span id="delivery">₹50</span></p>
+      <p class="total"><span>Total</span><span id="total">₹700</span></p>
+      <button class="btn">Proceed to Checkout</button>
+    </div>
+  </main>
+
+  <script>
+    function updateQty(btn, change){
+      const item = btn.closest('.cart-item');
+      const qtyEl = item.querySelector('.quantity span');
+      let qty = parseInt(qtyEl.textContent);
+      qty = Math.max(1, qty + change);
+      qtyEl.textContent = qty;
+      // price per unit from <p>
+      const unitPrice = parseInt(item.querySelector('p').textContent.replace('₹',''));
+      const newPrice = unitPrice * qty;
+      item.querySelector('.price').textContent = '₹' + newPrice;
+      updateSummary();
+    }
+
+    function updateSummary(){
+      let subtotal = 0;
+      document.querySelectorAll('.cart-item').forEach(item=>{
+        const price = parseInt(item.querySelector('.price').textContent.replace('₹',''));
+        subtotal += price;
+      });
+      document.getElementById('subtotal').textContent = '₹' + subtotal;
+      const delivery = 50;
+      document.getElementById('total').textContent = '₹' + (subtotal + delivery);
+    }
+
+    updateSummary();
+  </script>
+</body>
+</html>
